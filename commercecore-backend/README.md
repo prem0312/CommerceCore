@@ -128,7 +128,7 @@ end, not stubs.
 ## Tech stack (this phase)
 
 Java 21 · Spring Boot 3.3 · Spring Security 6 · JWT (jjwt 0.12) · Spring Data
-JPA / Hibernate · MySQL 8 · Lombok · MapStruct · springdoc-openapi · Jakarta
+JPA / Hibernate · PostgreSQL 16 (MySQL 8 for legacy deployments) · Lombok · MapStruct · springdoc-openapi · Jakarta
 Validation · Spring Mail · JUnit 5 · Mockito · Docker
 
 ## Project structure
@@ -254,12 +254,9 @@ See the [Render deployment guide](../RENDER_DEPLOYMENT.md) and the [legacy MySQL
 | DELETE | `/reviews/{id}`                            | Customer/Admin | Delete own review (or any, if admin)     |
 | GET    | `/admin/analytics/dashboard`               | Admin | Revenue, orders, products, customers, latest orders, top products, monthly trend, category sales |
 | GET    | `/admin/analytics/orders/export`           | Admin | Download all orders as CSV                        |
-| GET    | `/admin/customers`                         | Admin | Paginated list of customers (added in Phase 6 for the admin console's Customers page) |
+| GET    | `/admin/customers`                         | Admin | Paginated list of customers |
 
-## What's next
+## Related documentation
 
-- **Phase 5** — React 19 + Vite + Tailwind frontend (auth + shop pages)
-- **Phase 6** — Admin frontend, GitHub Actions CI/CD, Railway/Render deploy
-  guides, ER diagram, Postman collection
-
-Say the word and I'll build Phase 5 next — the React storefront.
+- [Architecture](../docs/ARCHITECTURE.md)
+- [Render and Neon deployment](../RENDER_DEPLOYMENT.md)

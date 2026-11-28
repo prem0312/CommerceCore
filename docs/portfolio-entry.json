@@ -1,0 +1,59 @@
+{
+  "slug": "commercecore",
+  "title": "CommerceCore",
+  "shortDescription": "Full-stack e-commerce platform focused on transactional checkout and concurrency-safe inventory.",
+  "description": "CommerceCore combines a React storefront and admin console with a Spring Boot REST API. The portfolio release uses PostgreSQL and Flyway, with guarded stock reservation at checkout and order-row locking to prevent repeat cancellations from restoring stock twice. The application builds on an inherited storefront, API, and admin foundation.",
+  "tags": [
+    "Java 21",
+    "Spring Boot",
+    "Spring Security",
+    "React 19",
+    "Redux Toolkit",
+    "PostgreSQL 16",
+    "Flyway",
+    "Docker",
+    "GitHub Actions",
+    "Render",
+    "Neon",
+    "Resend"
+  ],
+  "highlights": [
+    "Transactional COD checkout persists the order, payment state, inventory changes and cart changes together.",
+    "Conditional stock updates enforce available quantity under concurrent checkout.",
+    "Cancellation locks the order row and restores stock once.",
+    "BCrypt, JWT and server-side role and ownership checks protect customer and administrator workflows."
+  ],
+  "githubUrl": "https://github.com/prem0312/CommerceCore",
+  "liveUrl": "https://commercecore-web.onrender.com",
+  "healthUrl": "https://commercecore-api-j68a.onrender.com/api/actuator/health",
+  "architecture": "The browser loads the React bundle from Render Static Site and calls the Render Spring Boot API over HTTPS. The API connects to Neon PostgreSQL and sends email through Resend.",
+  "deploymentStatus": "Hosted portfolio demo on Render and Neon free tiers.",
+  "demoLimitations": [
+    "Allow around 2–3 minutes for a cold API start. Free-tier quotas apply.",
+    "Browse publicly. Authenticated demos are owner-controlled. No public demo credentials are published.",
+    "The Resend test sender is recipient-restricted.",
+    "COD is simulated and there is no real payment gateway."
+  ],
+  "suggestedScreenshots": [
+    {
+      "id": "catalog",
+      "subject": "Public product catalog with filters visible",
+      "alt": "CommerceCore catalog showing product cards and category and price filters."
+    },
+    {
+      "id": "checkout",
+      "subject": "Disposable local checkout with fixture data",
+      "alt": "Checkout showing a cart summary and the simulated cash-on-delivery option."
+    },
+    {
+      "id": "orders",
+      "subject": "Disposable local order details after cancellation",
+      "alt": "Order details showing a cancelled order and its line items."
+    },
+    {
+      "id": "admin-analytics",
+      "subject": "Local admin dashboard with synthetic data",
+      "alt": "Administrator dashboard showing order and sales charts with sample data."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # CommerceCore — Entity-Relationship Diagram
 
-This reflects the 15 JPA entities in `commercecore-backend`. Rendered
+This reflects the PostgreSQL schema and its JPA mappings in `commercecore-backend`. Rendered
 automatically by GitHub/GitLab (Mermaid support) — paste into
 [mermaid.live](https://mermaid.live) if your viewer doesn't render it.
 
@@ -11,9 +11,10 @@ erDiagram
     USERS ||--o| WISHLIST : owns
     USERS ||--o{ ORDERS : places
     USERS ||--o{ REVIEWS : writes
-    USERS }o--o{ ROLES : "has (user_roles)"
+    USERS ||--o{ USER_ROLES : has
+    ROLES ||--o{ USER_ROLES : grants
 
-    CATEGORIES ||--o{ CATEGORIES : "parent of"
+    CATEGORIES |o--o{ CATEGORIES : "parent of"
     CATEGORIES ||--o{ PRODUCTS : contains
 
     PRODUCTS ||--o{ PRODUCT_IMAGES : has
@@ -48,6 +49,11 @@ erDiagram
     ROLES {
         bigint id PK
         varchar name "ROLE_ADMIN | ROLE_CUSTOMER"
+    }
+
+    USER_ROLES {
+        bigint user_id PK, FK
+        bigint role_id PK, FK
     }
 
     ADDRESSES {
@@ -102,7 +108,7 @@ erDiagram
 
     CART {
         bigint id PK
-        bigint user_id FK UK
+        bigint user_id FK, UK
     }
 
     CART_ITEMS {
@@ -114,7 +120,7 @@ erDiagram
 
     WISHLIST {
         bigint id PK
-        bigint user_id FK UK
+        bigint user_id FK, UK
     }
 
     WISHLIST_ITEMS {
@@ -150,7 +156,7 @@ erDiagram
 
     PAYMENTS {
         bigint id PK
-        bigint order_id FK UK
+        bigint order_id FK, UK
         varchar transaction_id UK
         decimal amount
         varchar method "CARD|UPI|NET_BANKING|COD|WALLET"
@@ -182,11 +188,11 @@ erDiagram
 - **`order_items` snapshots `product_name` and `unit_price`** at the time of
   purchase, so a later product rename or price change never rewrites order
   history.
-- **`cart` and `wishlist` are 1:1 with `users`** (unique `user_id`), created
+- **`cart` and `wishlist` are at most one per user** (unique `user_id`), created
   automatically at registration (see `AuthServiceImpl.register`).
 - **`categories` is self-referencing** (`parent_id`) to support the nested
   category requirement — a category tree of arbitrary depth.
-- **`payments` is 1:1 with `orders`** — one mock payment attempt per order.
+- **`payments` has at most one row per order** — one mock payment attempt per order.
   A real gateway integration would likely need a `payment_attempts` table
   instead, to support retries.
 - **`email_logs` has no foreign keys on purpose** — it's an audit trail that
