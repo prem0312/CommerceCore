@@ -1,4 +1,4 @@
-# EliteCart — System Architecture
+# CommerceCore — System Architecture
 
 ```mermaid
 flowchart TB
@@ -6,40 +6,40 @@ flowchart TB
         Browser["Browser<br/>React 19 SPA (Vite)"]
     end
 
-    subgraph Frontend["elitecart-frontend"]
-        Nginx["Nginx<br/>(serves static build,<br/>SPA fallback routing)"]
+    subgraph Frontend["commercecore-frontend"]
+        Static["Render Static Site<br/>(static build and SPA fallback)"]
     end
 
-    subgraph Backend["elitecart-backend (Spring Boot 3)"]
+    subgraph Backend["commercecore-backend (Spring Boot 3)"]
         direction TB
         Filter["JwtAuthenticationFilter"]
         Controllers["REST Controllers<br/>(Auth, Product, Category, Cart,<br/>Wishlist, Order, Review, Admin*)"]
         Services["Service Layer<br/>(business logic, transactions)"]
         Repos["Spring Data JPA Repositories"]
-        Mail["Spring Mail<br/>(async email sending)"]
+        Mail["Async transactional email"]
     end
 
     subgraph Data["Data Layer"]
-        MySQL[("MySQL 8<br/>elitecart_db")]
+        Postgres[("Neon PostgreSQL 16")]
     end
 
     subgraph External["External"]
-        SMTP["SMTP Provider<br/>(Gmail / SES / etc.)"]
+        Resend["Resend HTTPS API"]
     end
 
-    Browser -->|"HTTPS"| Nginx
+    Browser -->|"HTTPS"| Static
     Browser -->|"REST calls (Axios)<br/>Authorization: Bearer JWT"| Filter
     Filter --> Controllers
     Controllers --> Services
     Services --> Repos
-    Repos -->|"Hibernate / JDBC"| MySQL
+    Repos -->|"Hibernate / JDBC over TLS"| Postgres
     Services -.->|"async"| Mail
-    Mail --> SMTP
+    Mail --> Resend
 
     style Browser fill:#EEF0FF,stroke:#6366F1
-    style Nginx fill:#EEF0FF,stroke:#6366F1
-    style MySQL fill:#FEF3C7,stroke:#F59E0B
-    style SMTP fill:#FEF3C7,stroke:#F59E0B
+    style Static fill:#EEF0FF,stroke:#6366F1
+    style Postgres fill:#FEF3C7,stroke:#F59E0B
+    style Resend fill:#FEF3C7,stroke:#F59E0B
 ```
 
 ## Request flow: authentication
@@ -49,7 +49,7 @@ sequenceDiagram
     participant U as User
     participant F as Frontend (React)
     participant B as Backend (Spring Boot)
-    participant DB as MySQL
+    participant DB as PostgreSQL
 
     U->>F: Submit login form
     F->>B: POST /auth/login {email, password}
@@ -70,7 +70,7 @@ sequenceDiagram
     participant U as User
     participant F as Frontend
     participant B as Backend
-    participant DB as MySQL
+    participant DB as PostgreSQL
     participant PS as PaymentService (mock)
     participant Mail as EmailService (async)
 

@@ -97,7 +97,7 @@ springdoc:
 logging:
   level:
     root: INFO
-    com.elitecart.backend: DEBUG
+    com.commercecore.backend: DEBUG
     org.springframework.security: INFO
 
   pattern:

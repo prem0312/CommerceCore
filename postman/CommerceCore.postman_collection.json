@@ -1,11 +1,13 @@
 {
   "info": {
-    "name": "EliteCart API",
-    "description": "Full API collection for EliteCart — a Spring Boot 3 e-commerce backend. Set {{baseUrl}} and run Auth > Login first to auto-populate {{accessToken}}.",
+    "name": "CommerceCore API",
+    "description": "Full API collection for CommerceCore — a Spring Boot 3 e-commerce backend. Set {{baseUrl}}, {{adminEmail}}, and {{adminPassword}} locally, then run Auth > Login to auto-populate {{accessToken}}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
     { "key": "accessToken", "value": "" },
     { "key": "refreshToken", "value": "" },
     { "key": "productId", "value": "1" },
@@ -52,7 +54,7 @@
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@elitecart.com\",\n  \"password\": \"Admin@123\",\n  \"rememberMe\": true\n}"
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\",\n  \"rememberMe\": true\n}"
             }
           }
         },

@@ -99,7 +99,7 @@ pushed further toward production).
 ## Project structure
 
 ```
-elitecart-frontend/
+commercecore-frontend/
 ├── src/
 │   ├── api/              # axiosClient (with refresh interceptor) + one file per resource
 │   ├── app/store.js       # Redux Toolkit store
@@ -141,4 +141,4 @@ Vite serves the app at http://localhost:5173 and proxies `/api` to http://127.0.
 - `../docs/ARCHITECTURE.md` — system architecture + request-flow diagrams
 - `../docs/ER-DIAGRAM.md` — full database schema
 - [Render portfolio deployment](../RENDER_DEPLOYMENT.md)
-- `../postman/EliteCart.postman_collection.json` — every API endpoint, ready to import
+- `../postman/CommerceCore.postman_collection.json` — every API endpoint, ready to import

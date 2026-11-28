@@ -2,7 +2,7 @@
 
 Professional e-commerce platform backend built with **Java 21 + Spring Boot 3**.
 
-This covers **Phases 1–4 of 6** of the full EliteCart build: a complete, runnable
+This covers **Phases 1–4 of 6** of the full CommerceCore build: a complete, runnable
 foundation (schema, security, auth), the full Product and Category modules,
 the full shopping flow (Cart, Wishlist, Addresses, Orders, mock Payments), and
 now Product Reviews plus the Admin Dashboard/Analytics APIs — all wired end to
@@ -122,7 +122,7 @@ end, not stubs.
   (ready for a Recharts pie chart).
 - **CSV export** (`/admin/analytics/orders/export`): streams every order
   (number, date, customer email, status, total) as a downloadable
-  `elitecart-orders.csv`.
+  `commercecore-orders.csv`.
 - Unit test for the duplicate-review guard rail.
 
 ## Tech stack (this phase)
@@ -134,8 +134,8 @@ Validation · Spring Mail · JUnit 5 · Mockito · Docker
 ## Project structure
 
 ```
-elitecart-backend/
-├── src/main/java/com/elitecart/backend/
+commercecore-backend/
+├── src/main/java/com/commercecore/backend/
 │   ├── config/          # SecurityConfig, OpenApiConfig, JpaAuditingConfig, WebConfig, DataSeeder
 │   ├── controller/       # AuthController, ProductController, CategoryController,
 │   │                     # AdminProductController, AdminCategoryController, CartController,
@@ -167,7 +167,7 @@ elitecart-backend/
 │   │                     # Wishlist, Address, Order, Payment, Review, Analytics)
 │   │   └── impl/         # Implementations
 │   ├── util/             # SlugUtil
-│   └── EliteCartBackendApplication.java
+│   └── CommerceCoreBackendApplication.java
 ├── src/test/java/...     # AuthServiceImplTest, ProductServiceImplTest, CartServiceImplTest,
 │                         # ReviewServiceImplTest
 ├── pom.xml
