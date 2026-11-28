@@ -5,11 +5,12 @@ import { HiOutlineHeart, HiOutlineShoppingBag } from 'react-icons/hi'
 import StarRating from '../common/StarRating.jsx'
 import { addToCart } from '../../features/cart/cartSlice.js'
 import { addToWishlist } from '../../features/wishlist/wishlistSlice.js'
+import { formatInr } from '../../utils/currency.js'
 
 export default function ProductCard({ product }) {
   const dispatch = useDispatch()
   const hasDiscount = product.discountPrice && product.discountPrice < product.price
-  const imageUrl = product.images?.[0]?.imageUrl || 'https://placehold.co/400x400?text=EliteCart'
+  const imageUrl = product.images?.[0]?.imageUrl || 'https://placehold.co/400x400?text=Commerce Core'
 
   const handleAddToCart = (e) => {
     e.preventDefault()
@@ -67,9 +68,9 @@ export default function ProductCard({ product }) {
           <p className="truncate text-sm font-medium text-ink">{product.name}</p>
           <StarRating rating={product.rating} reviewCount={product.reviewCount} size="h-3.5 w-3.5" />
           <div className="flex items-baseline gap-2 font-mono">
-            <span className="text-sm font-semibold text-ink">₹{product.effectivePrice?.toFixed(2)}</span>
+            <span className="text-sm font-semibold text-ink">{formatInr(product.effectivePrice)}</span>
             {hasDiscount && (
-              <span className="text-xs text-ink-faint line-through">₹{product.price?.toFixed(2)}</span>
+              <span className="text-xs text-ink-faint line-through">{formatInr(product.price)}</span>
             )}
           </div>
         </div>

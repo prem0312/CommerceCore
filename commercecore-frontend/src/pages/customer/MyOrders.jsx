@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HiOutlineShoppingBag } from 'react-icons/hi'
 import { orderApi } from '../../api/orderApi.js'
+import { formatInr } from '../../utils/currency.js'
 import EmptyState from '../../components/common/EmptyState.jsx'
 import Pagination from '../../components/common/Pagination.jsx'
 
@@ -59,7 +60,7 @@ export default function MyOrders() {
               </p>
             </div>
             <div className="flex items-center gap-4">
-              <span className="font-mono text-sm font-semibold text-ink">₹{order.grandTotal.toFixed(2)}</span>
+              <span className="font-mono text-sm font-semibold text-ink">{formatInr(order.grandTotal)}</span>
               <span className={`badge ${statusColors[order.status] || 'bg-ink/5 text-ink-soft'}`}>{order.status}</span>
             </div>
           </Link>

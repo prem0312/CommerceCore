@@ -43,7 +43,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductResponse create(ProductRequest request) {
-        if (productRepository.existsBySku(request.getSku())) {
+        if (productRepository.existsBySkuIgnoreCase(request.getSku())) {
             throw new DuplicateResourceException("A product with SKU '" + request.getSku() + "' already exists");
         }
 
@@ -78,7 +78,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
 
-        if (!product.getSku().equalsIgnoreCase(request.getSku()) && productRepository.existsBySku(request.getSku())) {
+        if (!product.getSku().equalsIgnoreCase(request.getSku()) && productRepository.existsBySkuIgnoreCase(request.getSku())) {
             throw new DuplicateResourceException("A product with SKU '" + request.getSku() + "' already exists");
         }
 

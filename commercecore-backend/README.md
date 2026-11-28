@@ -39,7 +39,7 @@ end, not stubs.
 - **Unit tests** (JUnit 5 + Mockito) for the registration flow as a working
   example of the testing pattern used throughout the project.
 - **Docker**: multi-stage `Dockerfile` for the backend, plus a root
-  `docker-compose.yml` wiring MySQL + backend + a frontend placeholder
+  `docker-compose.yml` preserved for the legacy MySQL deployment
   (the frontend service will build for real once Phase 5 lands).
 
 ## Phase 2 additions — Product & Category modules
@@ -179,42 +179,11 @@ elitecart-backend/
 
 ## Running locally
 
-### Option A — Maven + local MySQL
+Start the PostgreSQL development stack from the repository root using the [local setup instructions](../README.md#getting-started). The Compose backend listens on http://localhost:8180/api. The development Swagger UI is at http://localhost:8180/api/swagger-ui.html.
 
-```bash
-# 1. Create a MySQL database (or let ddl-auto create it for you)
-mysql -u root -p -e "CREATE DATABASE elitecart_db;"
+To run the backend directly, start only the PostgreSQL service, export the values from the backend environment template using your local settings, and run `mvn spring-boot:run` with Java 21. The initial administrator uses the configured `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Set the password before startup.
 
-# 2. Copy env template and fill in real values
-cp .env.example .env
-
-# 3. Run
-mvn spring-boot:run
-```
-
-The API will be available at `http://localhost:8080/api`.
-Swagger UI: `http://localhost:8080/api/swagger-ui.html`
-
-### Option B — Docker
-
-From the **repository root** (one level above `elitecart-backend/`):
-
-```bash
-docker-compose up --build
-```
-
-This starts MySQL, then the backend on port `8080`. (The `frontend` service in
-`docker-compose.yml` will start working once the React app is generated in
-Phase 5 — for now you can comment it out if you only want the backend.)
-
-### Default admin login (auto-seeded)
-
-```
-email:    admin@elitecart.com
-password: Admin@123
-```
-
-⚠️ Change `ADMIN_EMAIL` / `ADMIN_PASSWORD` in your `.env` before deploying anywhere real.
+See the [Render deployment guide](../RENDER_DEPLOYMENT.md) and the [legacy MySQL VM guide](../PRODUCTION_DEPLOYMENT.md).
 
 ## Auth API quick reference
 

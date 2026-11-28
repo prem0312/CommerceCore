@@ -1,9 +1,10 @@
 import axios from 'axios'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 
 const axiosClient = axios.create({
   baseURL: BASE_URL,
+  timeout: 60_000,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -31,7 +32,16 @@ axiosClient.interceptors.response.use(
     const originalRequest = error.config
     const status = error.response?.status
 
+    // Render can return an upstream error while waking. Retry reads once.
+    if (originalRequest?.method === 'get' && !originalRequest._wakeRetry
+        && (!status || [502, 503, 504].includes(status)) && !axios.isCancel(error)) {
+      originalRequest._wakeRetry = true
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      return axiosClient(originalRequest)
+    }
+
     if (status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/')) {
+      originalRequest._retry = true
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           pendingQueue.push({ resolve, reject })
@@ -41,12 +51,11 @@ axiosClient.interceptors.response.use(
         })
       }
 
-      originalRequest._retry = true
       isRefreshing = true
 
       try {
         const refreshToken = localStorage.getItem('refreshToken')
-        const { data } = await axios.post(`${BASE_URL}/auth/refresh-token`, { refreshToken })
+        const { data } = await axiosClient.post('/auth/refresh-token', { refreshToken })
         const newAccessToken = data.data.accessToken
         const newRefreshToken = data.data.refreshToken
 
@@ -58,10 +67,12 @@ axiosClient.interceptors.response.use(
         return axiosClient(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError, null)
-        localStorage.removeItem('accessToken')
-        localStorage.removeItem('refreshToken')
-        localStorage.removeItem('user')
-        window.location.href = '/login'
+        if ([400, 401, 403].includes(refreshError.response?.status)) {
+          localStorage.removeItem('accessToken')
+          localStorage.removeItem('refreshToken')
+          localStorage.removeItem('user')
+          window.location.href = '/login'
+        }
         return Promise.reject(refreshError)
       } finally {
         isRefreshing = false

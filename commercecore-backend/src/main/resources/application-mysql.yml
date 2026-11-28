@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/commercecore_db?createDatabaseIfNotExist=true&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      data-source-properties:
+        sslMode: ${DB_SSL_MODE:DISABLED}
+        trustCertificateKeyStoreUrl: ${DB_SSL_TRUST_STORE_URL:}
+        trustCertificateKeyStoreType: ${DB_SSL_TRUST_STORE_TYPE:}
+        trustCertificateKeyStorePassword: ${DB_SSL_TRUST_STORE_PASSWORD:}
+
+  flyway:
+    locations: classpath:db/migration
+    enabled: true
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:false}
+    baseline-version: 1
+
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+app:
+  email:
+    provider: ${EMAIL_PROVIDER:smtp}

@@ -2,6 +2,7 @@ package com.elitecart.backend.config;
 
 import com.elitecart.backend.security.JwtAuthenticationEntryPoint;
 import com.elitecart.backend.security.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -42,7 +43,12 @@ public class SecurityConfig {
     private String allowedOrigins;
 
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/auth/**",
+            "/auth/register",
+            "/auth/login",
+            "/auth/verify-email",
+            "/auth/forgot-password",
+            "/auth/reset-password",
+            "/auth/refresh-token",
             "/swagger-ui/**",
             "/v3/api-docs/**",
             "/actuator/health",
@@ -58,6 +64,7 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/reviews/product/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")

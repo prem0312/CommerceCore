@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { HiOutlineHeart, HiOutlineTrash, HiOutlineShoppingBag } from 'react-icons/hi'
 import { fetchWishlist, removeFromWishlist, moveWishlistItemToCart } from '../../features/wishlist/wishlistSlice.js'
 import EmptyState from '../../components/common/EmptyState.jsx'
+import { formatInr } from '../../utils/currency.js'
 
 export default function Wishlist() {
   const dispatch = useDispatch()
@@ -38,14 +39,14 @@ export default function Wishlist() {
         {wishlist.items.map((item) => (
           <div key={item.id} className="card flex gap-4 p-4">
             <img
-              src={item.productImageUrl || 'https://placehold.co/120x120?text=EliteCart'}
+              src={item.productImageUrl || 'https://placehold.co/120x120?text=Commerce Core'}
               alt={item.productName}
               className="h-20 w-20 rounded-xl object-cover"
             />
             <div className="flex flex-1 flex-col justify-between">
               <div>
                 <p className="font-medium text-ink">{item.productName}</p>
-                <p className="mt-1 font-mono text-sm text-ink-faint">₹{item.effectivePrice.toFixed(2)}</p>
+                <p className="mt-1 font-mono text-sm text-ink-faint">{formatInr(item.effectivePrice)}</p>
                 {!item.inStock && <p className="mt-1 text-xs text-accent-rose">Out of stock</p>}
               </div>
               <div className="flex items-center gap-2">

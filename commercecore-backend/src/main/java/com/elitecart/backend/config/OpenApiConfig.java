@@ -16,10 +16,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
-                title = "EliteCart API",
+                title = "Commerce Core API",
                 version = "1.0.0",
-                description = "REST API documentation for EliteCart - Professional E-Commerce Platform",
-                contact = @Contact(name = "EliteCart Team", email = "support@elitecart.com"),
+                description = "REST API documentation for Commerce Core - Professional E-Commerce Platform",
+                contact = @Contact(name = "Commerce Core Team", email = "support@commercecore.example"),
                 license = @License(name = "MIT License")
         ),
         security = @SecurityRequirement(name = "bearerAuth")

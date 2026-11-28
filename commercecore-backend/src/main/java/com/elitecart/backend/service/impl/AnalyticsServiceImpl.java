@@ -98,9 +98,9 @@ public class AnalyticsServiceImpl implements AnalyticsService {
 
         return rows.stream()
                 .map(row -> MonthlySalesPoint.builder()
-                        .month((String) row[0])
-                        .revenue(new BigDecimal(row[1].toString()))
-                        .orderCount(((Number) row[2]).longValue())
+                        .month(java.time.YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue()).toString())
+                        .revenue(new BigDecimal(row[2].toString()))
+                        .orderCount(((Number) row[3]).longValue())
                         .build())
                 .collect(Collectors.toList());
     }

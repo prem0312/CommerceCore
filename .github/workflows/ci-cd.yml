@@ -1,4 +1,4 @@
-name: EliteCart CI/CD
+name: CommerceCore CI/CD
 
 on:
   push:
@@ -7,12 +7,49 @@ on:
     branches: [main]
 
 jobs:
+  production-compose:
+    name: Validate PostgreSQL and legacy Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: |
+          docker compose --env-file .env.postgres.example -f docker-compose.postgres.yml config --quiet
+          docker compose --env-file ops/.env.production.compose.example -f docker-compose.prod.yml config --quiet
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
   backend:
+    services:
+      postgres:
+        image: postgres:16.15-alpine
+        env:
+          POSTGRES_DB: commercecore_test
+          POSTGRES_USER: commercecore_test
+          POSTGRES_PASSWORD: disposable-ci-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U commercecore_test -d commercecore_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     name: Backend — Build & Test
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: elitecart-backend
+        working-directory: commercecore-backend
     steps:
       - uses: actions/checkout@v4
 
@@ -25,6 +62,10 @@ jobs:
 
       - name: Build & run tests
         run: mvn -B clean verify
+        env:
+          TEST_DB_URL: jdbc:postgresql://127.0.0.1:5432/commercecore_test
+          TEST_DB_USERNAME: commercecore_test
+          TEST_DB_PASSWORD: disposable-ci-password
 
       - name: Package jar
         run: mvn -B package -DskipTests
@@ -32,24 +73,24 @@ jobs:
       - name: Upload backend jar
         uses: actions/upload-artifact@v4
         with:
-          name: elitecart-backend-jar
-          path: elitecart-backend/target/elitecart-backend.jar
+          name: commercecore-backend-jar
+          path: commercecore-backend/target/commercecore-backend.jar
 
   frontend:
     name: Frontend — Build
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: elitecart-frontend
+        working-directory: commercecore-frontend
     steps:
       - uses: actions/checkout@v4
 
       - name: Set up Node 20
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
-          cache-dependency-path: elitecart-frontend/package-lock.json
+          cache-dependency-path: commercecore-frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -65,8 +106,8 @@ jobs:
       - name: Upload frontend build
         uses: actions/upload-artifact@v4
         with:
-          name: elitecart-frontend-dist
-          path: elitecart-frontend/dist
+          name: commercecore-frontend-dist
+          path: commercecore-frontend/dist
 
   docker-images:
     name: Build Docker Images
@@ -82,23 +123,23 @@ jobs:
       - name: Build backend image
         uses: docker/build-push-action@v5
         with:
-          context: ./elitecart-backend
+          context: ./commercecore-backend
           push: false
-          tags: elitecart-backend:latest
+          tags: commercecore-backend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Build frontend image
         uses: docker/build-push-action@v5
         with:
-          context: ./elitecart-frontend
+          context: ./commercecore-frontend
           push: false
-          tags: elitecart-frontend:latest
+          tags: commercecore-frontend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   # Deployment is intentionally left as a manual/managed step — Railway and
   # Render both auto-deploy on push once connected to this repo (see
-  # docs/DEPLOYMENT.md). If you'd rather deploy from Actions directly, add a
+  # DEPLOYMENT.md). If you'd rather deploy from Actions directly, add a
   # `deploy` job here using the `railwayapp/cli` action or Render's deploy
   # hook URL, guarded by `if: github.ref == 'refs/heads/main'`.

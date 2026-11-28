@@ -57,7 +57,7 @@ class ProductServiceImplTest {
 
     @Test
     void create_shouldThrowDuplicateResourceException_whenSkuAlreadyExists() {
-        when(productRepository.existsBySku("SKU-001")).thenReturn(true);
+        when(productRepository.existsBySkuIgnoreCase("SKU-001")).thenReturn(true);
 
         assertThrows(DuplicateResourceException.class, () -> productService.create(request));
 
@@ -66,7 +66,7 @@ class ProductServiceImplTest {
 
     @Test
     void create_shouldThrowResourceNotFoundException_whenCategoryDoesNotExist() {
-        when(productRepository.existsBySku("SKU-001")).thenReturn(false);
+        when(productRepository.existsBySkuIgnoreCase("SKU-001")).thenReturn(false);
         when(categoryRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> productService.create(request));
@@ -76,7 +76,7 @@ class ProductServiceImplTest {
 
     @Test
     void create_shouldSaveProduct_whenSkuUniqueAndCategoryExists() {
-        when(productRepository.existsBySku("SKU-001")).thenReturn(false);
+        when(productRepository.existsBySkuIgnoreCase("SKU-001")).thenReturn(false);
         Category category = Category.builder().name("Electronics").build();
         category.setId(1L);
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));

@@ -1,6 +1,7 @@
 package com.elitecart.backend.service;
 
 import com.elitecart.backend.dto.auth.RegisterRequest;
+import com.elitecart.backend.dto.auth.ChangePasswordRequest;
 import com.elitecart.backend.entity.Cart;
 import com.elitecart.backend.entity.Role;
 import com.elitecart.backend.entity.RoleName;
@@ -99,5 +100,20 @@ class AuthServiceImplTest {
         verify(cartRepository).save(any(Cart.class));
         verify(wishlistRepository).save(any(Wishlist.class));
         verify(emailService).sendVerificationEmail(any(User.class), anyString());
+    }
+
+    @Test
+    void changePassword_shouldRevokeRefreshTokenAfterPasswordChange() {
+        User user = User.builder().password("old-hash").refreshToken("existing-refresh-token").build();
+        user.setId(42L);
+        when(userRepository.findById(42L)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("OldPassword1", "old-hash")).thenReturn(true);
+        when(passwordEncoder.encode("NewPassword2")).thenReturn("new-hash");
+
+        authService.changePassword(42L, ChangePasswordRequest.builder()
+                .currentPassword("OldPassword1").newPassword("NewPassword2").build());
+
+        org.junit.jupiter.api.Assertions.assertNull(user.getRefreshToken());
+        verify(userRepository).save(user);
     }
 }

@@ -127,24 +127,18 @@ elitecart-frontend/
 
 ## Running locally
 
+Start the backend using the [repository setup instructions](../README.md#getting-started), then run the following from the frontend directory.
+
 ```bash
-cp .env.example .env   # set VITE_API_BASE_URL if your backend isn't on localhost:8080
-npm install
+npm ci
 npm run dev
 ```
 
-The app runs at `http://localhost:5173` and expects the Phase 1–4 backend at
-`http://localhost:8080/api` (see the backend's own README for how to start it).
-
-### Docker
-
-This is already wired into the root `docker-compose.yml` from Phase 1 — running
-`docker-compose up --build` from the repo root now builds and serves this
-frontend on port `5173` via nginx, alongside the backend and MySQL.
+Vite serves the app at http://localhost:5173 and proxies `/api` to http://127.0.0.1:8180. Set `VITE_DEV_API_TARGET` if the local backend uses a different origin. Render uses `VITE_API_BASE_URL` at build time. The Nginx frontend remains available through the legacy MySQL Compose configuration.
 
 ## Related docs
 
 - `../docs/ARCHITECTURE.md` — system architecture + request-flow diagrams
 - `../docs/ER-DIAGRAM.md` — full database schema
-- `../docs/DEPLOYMENT.md` — Railway & Render deployment steps
+- [Render portfolio deployment](../RENDER_DEPLOYMENT.md)
 - `../postman/EliteCart.postman_collection.json` — every API endpoint, ready to import

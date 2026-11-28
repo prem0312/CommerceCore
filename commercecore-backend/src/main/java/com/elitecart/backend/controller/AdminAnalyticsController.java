@@ -42,7 +42,7 @@ public class AdminAnalyticsController {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.attachment().filename("elitecart-orders.csv").build().toString())
+                        ContentDisposition.attachment().filename("commercecore-orders.csv").build().toString())
                 .body(csv);
     }
 }

@@ -33,6 +33,7 @@ public class AdminPaymentController {
     @PostMapping("/orders/{orderId}/refund")
     public ResponseEntity<ApiResponse<PaymentResponse>> refund(@PathVariable Long orderId) {
         Payment refunded = paymentService.refund(orderId);
-        return ResponseEntity.ok(ApiResponse.success("Refund processed successfully", paymentMapper.toResponse(refunded)));
+        return ResponseEntity.ok(ApiResponse.success(
+                "Demo refund status updated; no money was moved", paymentMapper.toResponse(refunded)));
     }
 }

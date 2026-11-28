@@ -7,9 +7,10 @@ import { HiOutlinePlus, HiOutlineCreditCard } from 'react-icons/hi'
 import { addressApi } from '../../api/addressApi.js'
 import { orderApi } from '../../api/orderApi.js'
 import { fetchCart } from '../../features/cart/cartSlice.js'
+import { formatInr } from '../../utils/currency.js'
 
 const paymentMethods = [
-  { value: 'COD', label: 'Cash on Delivery' },
+  { value: 'COD', label: 'Cash on Delivery (demo)' },
 ]
 
 export default function Checkout() {
@@ -62,7 +63,7 @@ export default function Checkout() {
         billingAddressId: sameAsShipping ? shippingId : billingId,
         paymentMethod,
       })
-      toast.success('Order placed successfully!')
+      toast.success('Demo order placed — no payment was collected.')
       dispatch(fetchCart())
       navigate(`/orders/${data.data.id}`)
     } catch (err) {
@@ -79,6 +80,9 @@ export default function Checkout() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="font-display text-3xl font-bold text-ink">Checkout</h1>
+      <p className="mt-3 rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700">
+        Demo checkout — no real payment will be collected.
+      </p>
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
@@ -166,23 +170,23 @@ export default function Checkout() {
           {cart.items.map((item) => (
             <div key={item.id} className="flex justify-between text-sm text-ink-soft">
               <span className="truncate pr-2">{item.productName} × {item.quantity}</span>
-              <span className="font-mono">${item.lineTotal.toFixed(2)}</span>
+              <span className="font-mono">{formatInr(item.lineTotal)}</span>
             </div>
           ))}
           <div className="border-t border-ink/5 pt-3 flex justify-between text-sm text-ink-soft">
-            <span>Subtotal</span><span className="font-mono">₹{cart.subtotal.toFixed(2)}</span>
+            <span>Subtotal</span><span className="font-mono">{formatInr(cart.subtotal)}</span>
           </div>
           <div className="flex justify-between text-sm text-ink-soft">
-            <span>Tax</span><span className="font-mono">₹{cart.tax.toFixed(2)}</span>
+            <span>Tax</span><span className="font-mono">{formatInr(cart.tax)}</span>
           </div>
           <div className="flex justify-between text-sm text-ink-soft">
-            <span>Shipping</span><span className="font-mono">{cart.shipping === 0 ? 'Free' : `₹${cart.shipping.toFixed(2)}`}</span>
+            <span>Shipping</span><span className="font-mono">{cart.shipping === 0 ? 'Free' : formatInr(cart.shipping)}</span>
           </div>
           <div className="border-t border-ink/5 pt-3 flex justify-between font-semibold text-ink">
-            <span>Total</span><span className="font-mono">₹{cart.grandTotal.toFixed(2)}</span>
+            <span>Total</span><span className="font-mono">{formatInr(cart.grandTotal)}</span>
           </div>
           <button onClick={placeOrder} disabled={placing} className="btn-primary w-full mt-2">
-            {placing ? 'Placing order…' : 'Place order'}
+            {placing ? 'Placing demo order…' : 'Place demo order'}
           </button>
         </div>
       </div>

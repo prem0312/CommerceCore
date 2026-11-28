@@ -29,7 +29,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold">
-            <span className="bg-brand-gradient bg-clip-text text-transparent">EliteCart</span>
+            <span className="bg-brand-gradient bg-clip-text text-transparent">Commerce Core</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">

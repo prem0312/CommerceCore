@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * Mock payment gateway. Simulates a real processor: generates a transaction
- * id, "charges" the order total, and almost always succeeds — COD orders are
+ * id and records a demo status without contacting a payment provider. COD orders are
  * marked PENDING until delivery, everything else is SUCCESS immediately.
  * Swap this implementation for a real Stripe/Razorpay integration later
  * without touching OrderService.
@@ -48,7 +48,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .build();
 
         Payment saved = paymentRepository.save(payment);
-        log.info("Mock payment processed: {} for order {} -> status {}", transactionId, order.getOrderNumber(), status);
+        log.info("Demo payment state recorded for order {} -> status {}", order.getOrderNumber(), status);
         return saved;
     }
 

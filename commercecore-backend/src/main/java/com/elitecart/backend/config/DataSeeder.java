@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -36,10 +37,10 @@ public class DataSeeder implements CommandLineRunner {
     private final WishlistRepository wishlistRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.admin.email:admin@elitecart.com}")
+    @Value("${app.admin.email:admin@localhost}")
     private String adminEmail;
 
-    @Value("${app.admin.password:Admin@123}")
+    @Value("${app.admin.password}")
     private String adminPassword;
 
     @Override
@@ -50,14 +51,15 @@ public class DataSeeder implements CommandLineRunner {
         Role customerRole = roleRepository.findByName(RoleName.ROLE_CUSTOMER)
                 .orElseGet(() -> roleRepository.save(Role.builder().name(RoleName.ROLE_CUSTOMER).build()));
 
-        if (!userRepository.existsByEmail(adminEmail)) {
+        String email = adminEmail.toLowerCase(Locale.ROOT);
+        if (!userRepository.existsByEmail(email)) {
             Set<Role> roles = new HashSet<>();
             roles.add(adminRole);
 
             User admin = User.builder()
                     .firstName("Admin")
                     .lastName("User")
-                    .email(adminEmail)
+                    .email(email)
                     .password(passwordEncoder.encode(adminPassword))
                     .enabled(true)
                     .roles(roles)
@@ -67,7 +69,7 @@ public class DataSeeder implements CommandLineRunner {
             cartRepository.save(Cart.builder().user(savedAdmin).build());
             wishlistRepository.save(Wishlist.builder().user(savedAdmin).build());
 
-            log.info("Seeded default admin account -> email: {} / password: {}", adminEmail, adminPassword);
+            log.info("Seeded default admin account for email: {}", email);
         }
     }
 }

@@ -36,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -63,7 +64,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        String email = request.getEmail().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("An account with this email already exists");
         }
 
@@ -75,7 +77,7 @@ public class AuthServiceImpl implements AuthService {
         User user = User.builder()
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
-                .email(request.getEmail().toLowerCase())
+                .email(email)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .phoneNumber(request.getPhoneNumber())
                 .enabled(false)
@@ -118,7 +120,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail().toLowerCase(), request.getPassword())
+                new UsernamePasswordAuthenticationToken(request.getEmail().toLowerCase(Locale.ROOT), request.getPassword())
         );
 
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
@@ -168,7 +170,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void forgotPassword(ForgotPasswordRequest request) {
-        userRepository.findByEmail(request.getEmail().toLowerCase()).ifPresent(user -> {
+        userRepository.findByEmail(request.getEmail().toLowerCase(Locale.ROOT)).ifPresent(user -> {
             String resetToken = UUID.randomUUID().toString();
             user.setResetPasswordToken(resetToken);
             user.setResetPasswordTokenExpiry(LocalDateTime.now().plusMinutes(30));
@@ -208,6 +210,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setRefreshToken(null); // require a fresh login on every device after a password change
         userRepository.save(user);
     }
 

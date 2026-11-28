@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { HiOutlineArrowLeft, HiCheckCircle } from 'react-icons/hi'
 import { orderApi } from '../../api/orderApi.js'
+import { formatInr } from '../../utils/currency.js'
 
 const statusColors = {
   PENDING: 'bg-accent-amber/10 text-accent-amber',
@@ -97,15 +98,15 @@ export default function OrderDetails() {
             {order.items.map((item) => (
               <div key={item.id} className="flex justify-between text-sm">
                 <span className="text-ink-soft">{item.productName} × {item.quantity}</span>
-                <span className="font-mono text-ink">₹{item.lineTotal.toFixed(2)}</span>
+                <span className="font-mono text-ink">{formatInr(item.lineTotal)}</span>
               </div>
             ))}
           </div>
           <div className="mt-4 space-y-2 border-t border-ink/5 pt-4 text-sm">
-            <div className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="font-mono">₹{order.subtotal.toFixed(2)}</span></div>
-            <div className="flex justify-between text-ink-soft"><span>Tax</span><span className="font-mono">₹{order.tax.toFixed(2)}</span></div>
-            <div className="flex justify-between text-ink-soft"><span>Shipping</span><span className="font-mono">₹{order.shippingFee.toFixed(2)}</span></div>
-            <div className="flex justify-between font-semibold text-ink"><span>Total</span><span className="font-mono">₹{order.grandTotal.toFixed(2)}</span></div>
+            <div className="flex justify-between text-ink-soft"><span>Subtotal</span><span className="font-mono">{formatInr(order.subtotal)}</span></div>
+            <div className="flex justify-between text-ink-soft"><span>Tax</span><span className="font-mono">{formatInr(order.tax)}</span></div>
+            <div className="flex justify-between text-ink-soft"><span>Shipping</span><span className="font-mono">{formatInr(order.shippingFee)}</span></div>
+            <div className="flex justify-between font-semibold text-ink"><span>Total</span><span className="font-mono">{formatInr(order.grandTotal)}</span></div>
           </div>
 
           {canCancel && (
@@ -126,10 +127,10 @@ export default function OrderDetails() {
           </div>
           {order.payment && (
             <div className="card p-6">
-              <h3 className="font-display text-sm font-semibold text-ink">Payment</h3>
+              <h3 className="font-display text-sm font-semibold text-ink">Demo payment (no money collected)</h3>
               <p className="mt-2 text-sm text-ink-soft">
                 Method: {order.payment.method}<br />
-                Status: {order.payment.status}<br />
+                Demo status: {order.payment.status}<br />
                 Transaction: <span className="font-mono text-xs">{order.payment.transactionId}</span>
               </p>
             </div>

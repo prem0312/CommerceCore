@@ -8,6 +8,7 @@ import { productApi } from '../../api/productApi.js'
 import { addToCart } from '../../features/cart/cartSlice.js'
 import { addToWishlist } from '../../features/wishlist/wishlistSlice.js'
 import StarRating from '../../components/common/StarRating.jsx'
+import { formatInr } from '../../utils/currency.js'
 
 export default function ProductDetails() {
   const { slug } = useParams()
@@ -64,7 +65,7 @@ export default function ProductDetails() {
   }
 
   const hasDiscount = product.discountPrice && product.discountPrice < product.price
-  const images = product.images?.length ? product.images : [{ imageUrl: 'https://placehold.co/600x600?text=EliteCart' }]
+  const images = product.images?.length ? product.images : [{ imageUrl: 'https://placehold.co/600x600?text=Commerce Core' }]
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -102,8 +103,8 @@ export default function ProductDetails() {
           </div>
 
           <div className="mt-5 flex items-baseline gap-3 font-mono">
-            <span className="text-3xl font-bold text-ink">₹{product.effectivePrice?.toFixed(2)}</span>
-            {hasDiscount && <span className="text-lg text-ink-faint line-through">₹{product.price?.toFixed(2)}</span>}
+            <span className="text-3xl font-bold text-ink">{formatInr(product.effectivePrice)}</span>
+            {hasDiscount && <span className="text-lg text-ink-faint line-through">{formatInr(product.price)}</span>}
           </div>
 
           <p className="mt-5 text-sm leading-relaxed text-ink-soft">{product.description}</p>
@@ -133,7 +134,7 @@ export default function ProductDetails() {
           </div>
 
           <div className="mt-8 space-y-3 border-t border-ink/5 pt-6 text-sm text-ink-soft">
-            <div className="flex items-center gap-2"><HiOutlineTruck className="h-4 w-4 text-brand-500" /> Free shipping on orders over $100</div>
+            <div className="flex items-center gap-2"><HiOutlineTruck className="h-4 w-4 text-brand-500" /> Free shipping on orders over ₹100</div>
             <div className="flex items-center gap-2"><HiOutlineRefresh className="h-4 w-4 text-brand-500" /> 30-day hassle-free returns</div>
           </div>
         </div>

@@ -5,6 +5,7 @@ import {
 } from 'recharts'
 import { HiOutlineCurrencyDollar, HiOutlineShoppingBag, HiOutlineCube, HiOutlineUsers, HiOutlineDownload } from 'react-icons/hi'
 import { adminAnalyticsApi } from '../../api/adminApi.js'
+import { formatInr } from '../../utils/currency.js'
 
 const COLORS = ['#6366F1', '#8B5CF6', '#F59E0B', '#10B981', '#EF4444', '#7C7FF2']
 
@@ -40,7 +41,7 @@ export default function AdminDashboard() {
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'text/csv' }))
       const link = document.createElement('a')
       link.href = url
-      link.setAttribute('download', 'elitecart-orders.csv')
+      link.setAttribute('download', 'commercecore-orders.csv')
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -63,7 +64,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={HiOutlineCurrencyDollar} label="Total revenue" value={`₹${stats.totalRevenue.toFixed(2)}`} />
+        <StatCard icon={HiOutlineCurrencyDollar} label="Demo order value" value={formatInr(stats.totalRevenue)} />
         <StatCard icon={HiOutlineShoppingBag} label="Total orders" value={stats.totalOrders} />
         <StatCard icon={HiOutlineCube} label="Total products" value={stats.totalProducts} />
         <StatCard icon={HiOutlineUsers} label="Total customers" value={stats.totalCustomers} />
@@ -71,14 +72,14 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="card p-6 lg:col-span-2">
-          <h2 className="font-display font-semibold text-ink">Revenue — last 12 months</h2>
+          <h2 className="font-display font-semibold text-ink">Demo order value — last 12 months</h2>
           <div className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stats.monthlySales}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#15151A0D" />
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#8A8A97' }} />
                 <YAxis tick={{ fontSize: 12, fill: '#8A8A97' }} />
-                <Tooltip formatter={(value) => `₹${Number(value).toFixed(2)}`} />
+                <Tooltip formatter={(value) => formatInr(value)} />
                 <Line type="monotone" dataKey="revenue" stroke="#6366F1" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
@@ -86,7 +87,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="card p-6">
-          <h2 className="font-display font-semibold text-ink">Revenue by category</h2>
+          <h2 className="font-display font-semibold text-ink">Demo order value by category</h2>
           <div className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -95,7 +96,7 @@ export default function AdminDashboard() {
                     <Cell key={entry.categoryName} fill={COLORS[idx % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value) => `₹${Number(value).toFixed(2)}`} />
+                <Tooltip formatter={(value) => formatInr(value)} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -110,7 +111,7 @@ export default function AdminDashboard() {
               <div key={order.id} className="flex items-center justify-between text-sm">
                 <span className="text-ink-soft">{order.orderNumber}</span>
                 <span className="badge bg-ink/5 text-ink-soft">{order.status}</span>
-                <span className="font-mono font-medium text-ink">₹{order.grandTotal.toFixed(2)}</span>
+                <span className="font-mono font-medium text-ink">{formatInr(order.grandTotal)}</span>
               </div>
             ))}
           </div>

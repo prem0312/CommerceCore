@@ -35,6 +35,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.Set;
 import java.util.UUID;
 
@@ -52,6 +54,14 @@ public class OrderServiceImpl implements OrderService {
     private static final BigDecimal TAX_RATE = new BigDecimal("0.08");
     private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("100.00");
     private static final BigDecimal FLAT_SHIPPING_FEE = new BigDecimal("9.99");
+    private static final Map<OrderStatus, Set<OrderStatus>> VALID_TRANSITIONS = Map.of(
+            OrderStatus.PENDING, Set.of(OrderStatus.CONFIRMED, OrderStatus.CANCELLED),
+            OrderStatus.CONFIRMED, Set.of(OrderStatus.PACKED, OrderStatus.CANCELLED),
+            OrderStatus.PACKED, Set.of(OrderStatus.SHIPPED),
+            OrderStatus.SHIPPED, Set.of(OrderStatus.DELIVERED),
+            OrderStatus.DELIVERED, Set.of(),
+            OrderStatus.CANCELLED, Set.of()
+    );
     private static final Set<OrderStatus> CANCELLABLE_STATUSES = Set.of(OrderStatus.PENDING, OrderStatus.CONFIRMED);
 
     private final OrderRepository orderRepository;
@@ -123,12 +133,13 @@ public class OrderServiceImpl implements OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        // Deduct stock + track units sold
-        for (CartItem cartItem : cart.getItems()) {
-            Product product = cartItem.getProduct();
-            product.setStockQuantity(product.getStockQuantity() - cartItem.getQuantity());
-            product.setUnitsSold((product.getUnitsSold() == null ? 0L : product.getUnitsSold()) + cartItem.getQuantity());
-            productRepository.save(product);
+        // Reserve in ascending product ID order so concurrent multi-item checkouts
+        // acquire database row locks consistently and cannot oversell.
+        Map<Long, Integer> quantitiesByProduct = quantitiesByProduct(cart.getItems());
+        for (Map.Entry<Long, Integer> reservation : quantitiesByProduct.entrySet()) {
+            if (productRepository.reserveStock(reservation.getKey(), reservation.getValue()) != 1) {
+                throw new BadRequestException("Insufficient stock for one or more items. Refresh your cart and try again.");
+            }
         }
 
         Payment payment = paymentService.processPayment(savedOrder, request.getPaymentMethod());
@@ -171,26 +182,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public OrderResponse cancelOrder(Long userId, Long orderId, String reason) {
-        Order order = getOwnedOrder(userId, orderId);
-
-        if (!CANCELLABLE_STATUSES.contains(order.getStatus())) {
-            throw new BadRequestException("Order in status " + order.getStatus() + " can no longer be cancelled");
-        }
-
-        // Restock items
-        for (OrderItem item : order.getItems()) {
-            Product product = item.getProduct();
-            if (product != null) {
-                product.setStockQuantity(product.getStockQuantity() + item.getQuantity());
-                product.setUnitsSold(Math.max(0, product.getUnitsSold() - item.getQuantity()));
-                productRepository.save(product);
-            }
-        }
-
-        order.setStatus(OrderStatus.CANCELLED);
-        order.setCancelledReason(reason);
-        Order saved = orderRepository.save(order);
-        return orderMapper.toResponse(saved);
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        assertOwnership(order, userId);
+        return orderMapper.toResponse(cancelOrderLocked(order, reason));
     }
 
     @Override
@@ -202,20 +197,84 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public OrderResponse updateOrderStatus(Long orderId, String status) {
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findByIdForUpdate(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
 
         OrderStatus newStatus = parseStatus(status);
+        if (newStatus == order.getStatus()) {
+            return orderMapper.toResponse(order);
+        }
+        if (!VALID_TRANSITIONS.get(order.getStatus()).contains(newStatus)) {
+            throw new BadRequestException("Order cannot transition from " + order.getStatus() + " to " + newStatus);
+        }
+        if (newStatus == OrderStatus.CANCELLED) {
+            return orderMapper.toResponse(cancelOrderLocked(order, "Cancelled by administrator"));
+        }
+
         order.setStatus(newStatus);
+        if (newStatus == OrderStatus.DELIVERED && order.getPayment() != null
+                && order.getPayment().getMethod() == Payment.PaymentMethod.COD
+                && order.getPayment().getStatus() == Payment.PaymentStatus.PENDING) {
+            order.getPayment().setStatus(Payment.PaymentStatus.SUCCESS);
+            order.getPayment().setPaidAt(java.time.LocalDateTime.now());
+        }
         Order saved = orderRepository.save(order);
 
         if (newStatus == OrderStatus.SHIPPED) {
-            emailService.sendOrderShippedEmail(order.getUser(), order.getOrderNumber());
+            emailService.sendOrderShippedEmail(order.getUser().getEmail(), order.getOrderNumber());
         } else if (newStatus == OrderStatus.DELIVERED) {
-            emailService.sendOrderDeliveredEmail(order.getUser(), order.getOrderNumber());
+            emailService.sendOrderDeliveredEmail(order.getUser().getEmail(), order.getOrderNumber());
         }
 
         return orderMapper.toResponse(saved);
+    }
+
+    private Order cancelOrderLocked(Order order, String reason) {
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            return order;
+        }
+        if (!CANCELLABLE_STATUSES.contains(order.getStatus())) {
+            throw new BadRequestException("Order in status " + order.getStatus() + " can no longer be cancelled");
+        }
+
+        Map<Long, Integer> quantities = quantitiesByOrderItems(order.getItems());
+        for (Map.Entry<Long, Integer> item : quantities.entrySet()) {
+            if (productRepository.restoreStock(item.getKey(), item.getValue()) != 1) {
+                throw new ResourceNotFoundException("Product not found while restoring cancelled order stock");
+            }
+        }
+
+        Payment payment = order.getPayment();
+        if (payment != null && payment.getStatus() == Payment.PaymentStatus.SUCCESS) {
+            // Demo transaction state only. No money was collected or refunded.
+            payment.setStatus(Payment.PaymentStatus.REFUNDED);
+            payment.setRefundedAt(java.time.LocalDateTime.now());
+        } else if (payment != null && payment.getMethod() == Payment.PaymentMethod.COD
+                && payment.getStatus() == Payment.PaymentStatus.PENDING) {
+            payment.setStatus(Payment.PaymentStatus.FAILED);
+            payment.setFailureReason("Order cancelled before delivery; no cash was collected.");
+        }
+        order.setStatus(OrderStatus.CANCELLED);
+        order.setCancelledReason(reason);
+        return orderRepository.save(order);
+    }
+
+    private Map<Long, Integer> quantitiesByProduct(List<CartItem> items) {
+        Map<Long, Integer> quantities = new TreeMap<>();
+        for (CartItem item : items) {
+            quantities.merge(item.getProduct().getId(), item.getQuantity(), Integer::sum);
+        }
+        return quantities;
+    }
+
+    private Map<Long, Integer> quantitiesByOrderItems(List<OrderItem> items) {
+        Map<Long, Integer> quantities = new TreeMap<>();
+        for (OrderItem item : items) {
+            if (item.getProduct() != null) {
+                quantities.merge(item.getProduct().getId(), item.getQuantity(), Integer::sum);
+            }
+        }
+        return quantities;
     }
 
     private Address getOwnedAddress(Long userId, Long addressId) {
@@ -268,11 +327,11 @@ public class OrderServiceImpl implements OrderService {
         for (OrderItem item : order.getItems()) {
             sb.append("<tr><td style='padding:6px 0;'>").append(item.getProductName())
                     .append(" x ").append(item.getQuantity())
-                    .append("</td><td style='padding:6px 0;text-align:right;'>$")
+                    .append("</td><td style='padding:6px 0;text-align:right;'>₹")
                     .append(item.getLineTotal()).append("</td></tr>");
         }
         sb.append("<tr><td style='padding-top:10px;font-weight:600;'>Grand Total</td>")
-                .append("<td style='padding-top:10px;text-align:right;font-weight:600;'>$")
+                .append("<td style='padding-top:10px;text-align:right;font-weight:600;'>₹")
                 .append(order.getGrandTotal()).append("</td></tr>");
         sb.append("</table>");
         return sb.toString();

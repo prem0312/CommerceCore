@@ -52,7 +52,7 @@ CommerceCore is a full-stack e-commerce application featuring a Spring Boot back
 - API documentation with OpenAPI
 - Postman API collection
 - Architecture and database documentation
-- Deployment guides for Railway and Render
+- Render portfolio deployment and a legacy MySQL rollback guide
 
 ## Technology Stack
 
@@ -60,7 +60,7 @@ CommerceCore is a full-stack e-commerce application featuring a Spring Boot back
 |---|---|
 | Backend | Java 21, Spring Boot 3.3, Spring Security 6 |
 | Authentication | JWT, Spring Security |
-| Persistence | Spring Data JPA, Hibernate, MySQL 8 |
+| Persistence | Spring Data JPA, Hibernate, PostgreSQL 16 |
 | Backend Utilities | Lombok, MapStruct, Jakarta Validation, Spring Mail |
 | API Documentation | Springdoc OpenAPI, Postman |
 | Frontend | React 19, Vite 6, JavaScript |
@@ -101,7 +101,7 @@ CommerceCore uses a layered application architecture.
 
 **Frontend:** React components, feature-based state management, API clients, customer-facing pages, and administrative views.
 
-**Database:** MySQL with Hibernate/JPA for persistence.
+**Database:** PostgreSQL with Hibernate/JPA for persistence.
 
 **Deployment:** Docker configurations for the backend, frontend, and database.
 
@@ -109,7 +109,8 @@ For additional details, see:
 
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Entity-Relationship Diagram](docs/ER-DIAGRAM.md)
-- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Render Portfolio Deployment](RENDER_DEPLOYMENT.md)
+- [Legacy VM Deployment](PRODUCTION_DEPLOYMENT.md)
 
 ## Getting Started
 
@@ -117,7 +118,7 @@ For additional details, see:
 
 - Java 21
 - Node.js and npm
-- MySQL 8, or Docker with Docker Compose
+- PostgreSQL 16, or Docker with Docker Compose
 - Git
 
 ### 1. Clone the Repository
@@ -140,80 +141,29 @@ Never commit real passwords, API keys, or JWT secrets.
 
 ### 3. Run the Application
 
-CommerceCore can be started using Docker Compose or by running the backend and frontend separately.
-
-#### Option 1: Docker Compose (Recommended)
-
-**Prerequisites:** Docker Desktop and Git.
-
-**1. Clone the repository**
+The PostgreSQL Compose project publishes the database at `127.0.0.1:5544` and the backend at `127.0.0.1:8180`. The React development server proxies `/api` to that backend.
 
 ```bash
-git clone https://github.com/prem0312/CommerceCore.git
-cd CommerceCore
-```
-
-**2. Configure environment variables**
-
-Copy the example environment files and update the required credentials:
-
-```bash
-cp commercecore-backend/.env.example commercecore-backend/.env
-cp commercecore-frontend/.env.example commercecore-frontend/.env
-```
-
-Set your own database password, JWT secret, administrator password, and mail configuration where required.
-
-**3. Start the application**
-
-```bash
-docker compose up --build -d
-```
-
-**4. Check the running services**
-
-```bash
-docker compose ps
-```
-
-Open the frontend at the localhost address published by Docker Compose.
-
-**5. Stop the application**
-
-```bash
-docker compose down
-```
-
-#### Option 2: Manual Setup
-
-**Prerequisites:** Java 21, Maven, Node.js, npm, and MySQL 8.
-
-**1. Start the backend**
-
-Configure MySQL and supply the required backend environment variables, then run:
-
-```bash
-cd commercecore-backend
-mvn spring-boot:run
-```
-
-**2. Start the frontend**
-
-Open a new terminal from the repository root:
-
-```bash
+cp .env.postgres.example .env.postgres.local
+# Fill in the local passwords and JWT secret in .env.postgres.local.
+docker compose --env-file .env.postgres.local -f docker-compose.postgres.yml up --build -d
 cd commercecore-frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local development URL displayed by Vite.
+Open the Vite address (normally `http://localhost:5173`). Set `DEMO_CATALOG_ENABLED=true` before starting the backend if you want the example catalog. Repeated seeding skips existing products and categories.
+
+You can also start only the `postgres` Compose service and run `mvn spring-boot:run` with Java 21 from the backend directory. Export the variables from the backend example with your local values. Use `SERVER_PORT=8180` for the default Vite proxy. Stop the Compose project with `docker compose --env-file .env.postgres.local -f docker-compose.postgres.yml down` to retain its named volume.
+
+For the full backend suite, point `TEST_DB_URL`, `TEST_DB_USERNAME`, and `TEST_DB_PASSWORD` at a **fresh disposable PostgreSQL database**, then run `mvn -B clean verify` from the backend directory. The integration tests write committed data and use fake mail delivery. CI supplies a disposable PostgreSQL service.
 
 #### Additional Documentation
 
 - [Backend Setup Guide](commercecore-backend/README.md)
 - [Frontend Setup Guide](commercecore-frontend/README.md)
-- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Render Portfolio Deployment](RENDER_DEPLOYMENT.md)
+- [Legacy VM Deployment](PRODUCTION_DEPLOYMENT.md)
 
 **Note:** Configure all required environment variables before starting. The exact Docker ports and startup behavior depend on the repository configuration.
 

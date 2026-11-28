@@ -3,3 +3,9 @@ target/
 *.iml
 .idea/
 .mvn/
+.env
+.env.*
+!.env.example
+*.bak
+*.check*.bak
+*audit*.txt

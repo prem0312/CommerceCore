@@ -7,7 +7,14 @@ Thumbs.db
 build.log
 *.log
 .env
+.env.*
+!.env.example
+!.env.*.example
 .env.local
 node_modules/
 target/
 dist/
+*.bak
+*.check*.bak
+*audit*.txt
+ops/.env.production.compose
